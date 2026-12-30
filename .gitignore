@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local development references / tooling (not part of the plugin)
+.claude/
+docs/upstream/
+
+# Runtime data if ever created
+plugin/data/
+*.wsplugin

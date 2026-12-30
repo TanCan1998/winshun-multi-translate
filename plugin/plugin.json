@@ -1,0 +1,171 @@
+{
+  "manifest": 1,
+  "id": "tancan.free-translate",
+  "name": {
+    "zh": "免费翻译",
+    "en": "Free Translate"
+  },
+  "version": "1.0.0",
+  "description": {
+    "zh": "多源免费网页翻译与词典查询，无需 API Key",
+    "en": "Multi-source free web translation and dictionary lookup, no API key needed"
+  },
+  "author": "TanCan1998",
+  "license": "MIT",
+  "minWinShun": "0.97.0",
+  "runtime": {
+    "mode": "resident",
+    "program": "python",
+    "script": "main.py",
+    "timeoutMs": 9000,
+    "debounceMs": 300
+  },
+  "permissions": ["network"],
+  "translate": "tr",
+  "commands": [
+    {
+      "id": "tr",
+      "keyword": ["tf", "fy", "翻译", "translate"],
+      "title": {
+        "zh": "翻译",
+        "en": "Translate"
+      },
+      "description": {
+        "zh": "用多个免费网页翻译源翻译文字，按 Enter 复制译文",
+        "en": "Translate text with several free web sources; press Enter to copy the result"
+      },
+      "hint": {
+        "zh": "输入要翻译的文字，如 hello world 或 :ja 你好",
+        "en": "Text to translate, e.g. hello world or :ja 你好"
+      },
+      "icon": "ph:translate",
+      "shortcutTakesSelection": true
+    },
+    {
+      "id": "dict",
+      "keyword": ["dict", "dic", "词典", "字典"],
+      "title": {
+        "zh": "词典",
+        "en": "Dictionary"
+      },
+      "description": {
+        "zh": "查英语或中文单词、短语的音标、释义、发音与例句",
+        "en": "Look up English or Chinese words and phrases: phonetics, definitions, phrases and examples"
+      },
+      "hint": {
+        "zh": "输入英语或中文单词或短语，如 apple、你好、take off",
+        "en": "English or Chinese word or phrase, e.g. apple, 你好, take off"
+      },
+      "icon": "ph:book-open-text",
+      "wordLookup": true
+    }
+  ],
+  "settings": [
+    {
+      "key": "source",
+      "type": "choice",
+      "title": {
+        "zh": "翻译源",
+        "en": "Translation source"
+      },
+      "hint": {
+        "zh": "自动模式同时请求全部免费来源，有结果就返回；指定单个源时只等该源。",
+        "en": "Auto queries all free sources at once and shows whatever succeeds; a single source only waits for that source."
+      },
+      "default": "auto",
+      "options": [
+        {
+          "value": "auto",
+          "title": {
+            "zh": "自动（全部免费源）",
+            "en": "Auto (all free sources)"
+          }
+        },
+        {
+          "value": "microsoft",
+          "title": {
+            "zh": "微软翻译",
+            "en": "Microsoft Translator"
+          }
+        },
+        {
+          "value": "yandex",
+          "title": {
+            "zh": "Yandex 翻译",
+            "en": "Yandex Translate"
+          }
+        },
+        {
+          "value": "duckduckgo",
+          "title": {
+            "zh": "DuckDuckGo 翻译",
+            "en": "DuckDuckGo (Mozhi)"
+          }
+        },
+        {
+          "value": "google",
+          "title": {
+            "zh": "Google 翻译",
+            "en": "Google Translate"
+          }
+        },
+        {
+          "value": "mymemory",
+          "title": {
+            "zh": "MyMemory",
+            "en": "MyMemory"
+          }
+        }
+      ]
+    },
+    {
+      "key": "target",
+      "type": "choice",
+      "title": {
+        "zh": "默认目标语言",
+        "en": "Default target language"
+      },
+      "hint": {
+        "zh": "输入里用 :en、:ja 这类前缀可以临时指定目标语言，不受这里影响。",
+        "en": "Use a prefix such as :en or :ja to pick another target for one translation."
+      },
+      "default": "auto",
+      "options": [
+        {"value": "auto", "title": {"zh": "自动（中文译成英语，其他译成中文）", "en": "Auto (Chinese to English, others to Chinese)"}},
+        {"value": "zh", "title": {"zh": "简体中文", "en": "Chinese (Simplified)"}},
+        {"value": "zh-TW", "title": {"zh": "繁体中文", "en": "Chinese (Traditional)"}},
+        {"value": "en", "title": {"zh": "英语", "en": "English"}},
+        {"value": "ja", "title": {"zh": "日语", "en": "Japanese"}},
+        {"value": "ko", "title": {"zh": "韩语", "en": "Korean"}},
+        {"value": "fr", "title": {"zh": "法语", "en": "French"}},
+        {"value": "de", "title": {"zh": "德语", "en": "German"}},
+        {"value": "es", "title": {"zh": "西班牙语", "en": "Spanish"}},
+        {"value": "ru", "title": {"zh": "俄语", "en": "Russian"}},
+        {"value": "it", "title": {"zh": "意大利语", "en": "Italian"}},
+        {"value": "pt", "title": {"zh": "葡萄牙语", "en": "Portuguese"}},
+        {"value": "ar", "title": {"zh": "阿拉伯语", "en": "Arabic"}},
+        {"value": "th", "title": {"zh": "泰语", "en": "Thai"}},
+        {"value": "vi", "title": {"zh": "越南语", "en": "Vietnamese"}},
+        {"value": "id", "title": {"zh": "印尼语", "en": "Indonesian"}},
+        {"value": "tr", "title": {"zh": "土耳其语", "en": "Turkish"}},
+        {"value": "nl", "title": {"zh": "荷兰语", "en": "Dutch"}},
+        {"value": "pl", "title": {"zh": "波兰语", "en": "Polish"}},
+        {"value": "uk", "title": {"zh": "乌克兰语", "en": "Ukrainian"}},
+        {"value": "hi", "title": {"zh": "印地语", "en": "Hindi"}}
+      ]
+    },
+    {
+      "key": "englishDefs",
+      "type": "bool",
+      "title": {
+        "zh": "词典补充英英释义",
+        "en": "English definitions in dictionary"
+      },
+      "hint": {
+        "zh": "英语单词在有道词典没有英英释义或查不到时，用 Free Dictionary 补充或兜底。",
+        "en": "For English words, use Free Dictionary to add or fall back to English definitions when Youdao has none."
+      },
+      "default": true
+    }
+  ]
+}
