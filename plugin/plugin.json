@@ -1,4 +1,5 @@
 {
+  "$schema": "https://raw.githubusercontent.com/LingCore/WinShun-plugins/main/schema/plugin.schema.json",
   "manifest": 1,
   "id": "tancan.free-translate",
   "name": {
@@ -11,6 +12,7 @@
     "en": "Multi-source free web translation and dictionary lookup, no API key needed"
   },
   "author": "TanCan1998",
+  "homepage": "https://github.com/TanCan1998/winshun-multi-translate",
   "license": "MIT",
   "minWinShun": "0.97.0",
   "runtime": {
@@ -25,7 +27,7 @@
   "commands": [
     {
       "id": "tr",
-      "keyword": ["tf", "fy", "翻译", "translate"],
+      "keyword": ["tf", "translate"],
       "title": {
         "zh": "翻译",
         "en": "Translate"
@@ -43,7 +45,7 @@
     },
     {
       "id": "dict",
-      "keyword": ["dict", "dic", "词典", "字典"],
+      "keyword": ["dict", "dic", "字典"],
       "title": {
         "zh": "词典",
         "en": "Dictionary"

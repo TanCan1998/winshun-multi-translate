@@ -1,21 +1,37 @@
 # 多源翻译（免key） · Multi-source Translate
 
+[![release](https://github.com/TanCan1998/winshun-multi-translate/actions/workflows/release.yml/badge.svg)](https://github.com/TanCan1998/winshun-multi-translate/actions/workflows/release.yml)
+[![tests](https://github.com/TanCan1998/winshun-multi-translate/actions/workflows/test.yml/badge.svg)](https://github.com/TanCan1998/winshun-multi-translate/actions/workflows/test.yml)
+[![GitHub release](https://img.shields.io/github/v/release/TanCan1998/winshun-multi-translate?label=release&sort=semver)](https://github.com/TanCan1998/winshun-multi-translate/releases)
+[![license](https://img.shields.io/github/license/TanCan1998/winshun-multi-translate)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.8%2B-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![WinShun](https://img.shields.io/badge/WinShun-%E2%89%A50.97.0-0F766E)](https://github.com/LingCore/WinShun)
+[![platform](https://img.shields.io/badge/Windows-10%2F11-0078D4?logo=windows&logoColor=white)](https://www.microsoft.com/windows)
+
 Win顺（WinShun）插件：**多源免费网页翻译 + 词典查询**，不需要任何 API Key，也不需要填写账号。插件只用 Python 标准库实现，随插件附带 `winshun.py` SDK。
 
+- 仓库：[TanCan1998/winshun-multi-translate](https://github.com/TanCan1998/winshun-multi-translate)
 - 插件 id：`tancan.free-translate`
 - 作者：TanCan1998
 - 许可证：MIT（见 [LICENSE](LICENSE)）
 - 最低 Win顺版本：`0.97.0`
 - 运行方式：常驻（`resident`），Python 脚本 `main.py`
+- 插件库：Win顺插件市场（[LingCore/WinShun-plugins](https://github.com/LingCore/WinShun-plugins)）条目 `plugins/tancan.free-translate.json`
 
 ## 用途与关键词
 
 | 命令 | 关键词 | 做什么 |
 |---|---|---|
-| 翻译 `tr` | `tf`、`fy`、`翻译`、`translate` | 把输入文字同时交给多个免费网页翻译源，按 Enter 复制译文 |
-| 词典 `dict` | `dict`、`dic`、`词典`、`字典` | 查询英语或中文单词、短语的音标/拼音、释义、词性、短语和双语例句 |
+| 翻译 `tr` | `tf`、`translate` | 把输入文字同时交给多个免费网页翻译源，按 Enter 复制译文 |
+| 词典 `dict` | `dict`、`dic`、`字典` | 查询英语或中文单词、短语的音标/拼音、释义、词性、短语和双语例句 |
 
 翻译命令支持**快捷键取选中文字**（`shortcutTakesSelection: true`）：在别的程序里选中文字后按命令快捷键，文字会自动填进搜索框。词典命令声明了 `wordLookup: true`，截图等插件的 `translate_text(dictionary: true)` 会用翻译后的词查询它。
+
+### 关联关键词与标签
+
+- 中文关键词：多源翻译、免费翻译、免 key 翻译、在线翻译、词典查询、查词、英汉词典、汉英词典、音标、例句
+- English keywords: multi-source translation, free translation, no API key, online translator, dictionary, word lookup, English-Chinese dictionary, WinShun plugin
+- GitHub topics：`winshun`、`winshun-plugin`、`translation`、`translator`、`dictionary`、`free-translation`、`no-api-key`、`python`、`windows`
 
 ### 翻译示例
 
@@ -104,7 +120,8 @@ dict take off
 
 - 运行环境：Win顺 0.97.0 及以上；系统 Python 3（建议 3.8+，在 3.13 上测试），只使用标准库（`urllib`、`json`、`threading`、`concurrent.futures` 等），不需要 `pip install` 任何包。
 - 插件目录 `plugin/` 内包含 `plugin.json`、`main.py`、`sources.py`、`dictionary.py`、`winshun.py`。
-- 本地使用：把 `plugin/` 作为插件文件夹安装/加载，或在 Win顺 插件设置里从文件夹/压缩包安装。
+- 从插件市场安装（条目合并后）：打开 Win顺 → 设置 → 插件 → 插件库，搜索“多源翻译”，点安装即可；后续版本由插件市场自动更新。
+- 手动安装：从 [Releases](https://github.com/TanCan1998/winshun-multi-translate/releases) 下载 `tancan.free-translate-<version>.wsplugin`，在 Win顺 插件设置里从压缩包安装；也可以把 `plugin/` 作为插件文件夹安装/加载。
 - 发布：仓库的 `.github/workflows/release.yml` 在推送 `v*` 标签时调用 Win顺 插件库打包工作流（`folder: plugin`），生成并上传 `<id>-<version>.wsplugin` 到对应 Release：
 
 ```bash
@@ -125,7 +142,7 @@ git push origin v1.0.1
 │  ├─ README.md            # 本说明（随插件包一起分发）
 │  └─ LICENSE
 ├─ tests/                  # 离线单元测试与 JSON-RPC 往返测试
-├─ .github/workflows/      # 发布打包工作流
+├─ .github/workflows/      # 发布打包与测试工作流
 └─ README.md
 ```
 
@@ -145,6 +162,12 @@ python -m unittest discover -s tests -v
 - `tests/test_protocol.py`：拉起真实的 `main.py` 常驻进程，通过 stdin/stdout 走一遍 `initialize` → `query` → `settingsChanged` → `shutdown` 的 JSON-RPC 往返。
 
 手动联网冒烟（可选）：启动插件后执行 `tf hello world`、`tf :ja 你好`、`tf`（多行）及 `dict apple`、`dict 你好`、`dict take off` 检查实际返回。
+
+## 源码与构建
+
+- 源码位于本仓库 `main` 分支；每个发布标签 `v<版本>` 对应同版本的源码提交。
+- 发布包由 `.github/workflows/release.yml` 在推送版本标签时通过 GitHub Actions 构建：调用 `LingCore/WinShun-plugins/.github/workflows/package.yml@main`，只打包 `plugin/` 目录下提交过的文件。
+- 包内全部是文本文件（`plugin.json`、`.py` 源码、`README.md`、`LICENSE`），没有 `.exe`、`.dll`、`.ps1`、`.bat` 或编译产物，构建过程不下载或执行额外程序。
 
 ## 许可证
 
