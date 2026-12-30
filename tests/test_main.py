@@ -216,7 +216,7 @@ class AutoModeTests(unittest.TestCase):
         self.assertIn("请求过多", text)
         self.assertIn("免费额度已用完", text)
 
-    def test_auto_returns_soon_after_first_success_without_cancelling_slow(self):
+    def test_auto_waits_for_slow_sources_until_deadline(self):
         cancel_flags = {}
         started = {}
         release = threading.Event()
@@ -232,39 +232,65 @@ class AutoModeTests(unittest.TestCase):
             return TranslationResult(source_id, "late", "en", "zh")
 
         begin = time.monotonic()
-        rows = main._translate_auto("hello", "zh", "zh", fetcher, main._now, deadline=2.0, grace=0.2)
+        rows = main._translate_auto("hello", "zh", "zh", fetcher, main._now, deadline=0.3)
         elapsed = time.monotonic() - begin
         cancel_set_after_return = [ev.is_set() for ev in cancel_flags.values()]
         release.set()
-        self.assertLess(elapsed, 0.8)
+        self.assertGreaterEqual(elapsed, 0.2)
+        self.assertLess(elapsed, 1.0)
         self.assertEqual([r["id"] for r in rows], ["tr-microsoft"])
         self.assertEqual(set(started), set(sources.SOURCE_ORDER))
-        self.assertFalse(any(cancel_set_after_return))
+        self.assertTrue(all(cancel_set_after_return))
 
-    def test_late_success_after_early_return_is_cached(self):
+    def test_auto_collects_multiple_results_before_returning(self):
         calls = []
-        gate = threading.Event()
 
         def fetcher(source_id, text, target, cancel):
             calls.append(source_id)
             if source_id == "microsoft":
                 return TranslationResult("microsoft", "你好", "en", "zh")
             if source_id == "yandex":
-                gate.wait(2.0)
+                time.sleep(0.1)
                 return TranslationResult("yandex", "YA", "en", "zh")
-            raise SourceError("network")
+            if source_id == "duckduckgo":
+                time.sleep(0.15)
+                return TranslationResult("duckduckgo", "DD", "en", "zh")
+            if source_id == "google":
+                time.sleep(0.18)
+                raise SourceError("rate_limit")
+            return TranslationResult("mymemory", "MM", "en", "zh")
 
-        rows = main._translate_auto("hello", "zh", "zh", fetcher, main._now, deadline=1.0, grace=0.1)
-        self.assertEqual([r["id"] for r in rows], ["tr-microsoft"])
-        gate.set()
-        deadline_wait = time.monotonic() + 1.5
-        while main._cache_get("yandex", "zh", "hello", main._now()) is None and time.monotonic() < deadline_wait:
-            time.sleep(0.02)
-        self.assertIsNotNone(main._cache_get("yandex", "zh", "hello", main._now()))
-
-        rows2 = main._translate_auto("hello", "zh", "zh", fetcher, main._now, deadline=1.0, grace=0.1)
-        self.assertEqual([r["id"] for r in rows2], ["tr-microsoft", "tr-yandex"])
+        begin = time.monotonic()
+        rows = main._translate_auto("hello", "zh", "zh", fetcher, main._now, deadline=1.0)
+        elapsed = time.monotonic() - begin
+        self.assertGreaterEqual(elapsed, 0.15)
+        self.assertLess(elapsed, 1.0)
+        self.assertEqual([r["id"] for r in rows],
+                         ["tr-microsoft", "tr-yandex", "tr-duckduckgo", "tr-mymemory"])
         self.assertEqual(len(calls), len(sources.SOURCE_ORDER))
+
+    def test_auto_returns_after_grace_when_two_results_ready(self):
+        cancel_flags = {}
+        release = threading.Event()
+
+        def fetcher(source_id, text, target, cancel):
+            cancel_flags[source_id] = cancel
+            if source_id in ("microsoft", "yandex"):
+                return TranslationResult(source_id, source_id, "en", "zh")
+            release.wait(3.0)
+            if cancel.is_set():
+                raise sources.Cancelled()
+            return TranslationResult(source_id, "late", "en", "zh")
+
+        begin = time.monotonic()
+        rows = main._translate_auto("hello", "zh", "zh", fetcher, main._now, deadline=2.0, multi_grace=0.2)
+        elapsed = time.monotonic() - begin
+        cancel_set_after_return = [ev.is_set() for ev in cancel_flags.values()]
+        release.set()
+        self.assertGreaterEqual(elapsed, 0.15)
+        self.assertLess(elapsed, 1.0)
+        self.assertEqual([r["id"] for r in rows], ["tr-microsoft", "tr-yandex"])
+        self.assertTrue(all(cancel_set_after_return))
 
     def test_auto_deadline_all_slow_reports_timeouts(self):
         def fetcher(source_id, text, target, cancel):
@@ -436,6 +462,8 @@ class ManifestTests(unittest.TestCase):
             manifest = json.load(fh)
         self.assertEqual(manifest["manifest"], 1)
         self.assertEqual(manifest["id"], "tancan.free-translate")
+        self.assertEqual(manifest["name"]["zh"], "多源翻译（免key）")
+        self.assertEqual(manifest["version"], "1.0.1")
         self.assertEqual(manifest["author"], "TanCan1998")
         self.assertEqual(manifest["license"], "MIT")
         self.assertEqual(manifest["permissions"], ["network"])

@@ -23,8 +23,8 @@ DEFAULTS = {
     "englishDefs": True,
 }
 
-AUTO_DEADLINE = 3.5       # 自动模式一个结果都没有时最多等这么久
-RESULT_GRACE = 0.45       # 有结果后再等这么久，让同时到达的其他源一起显示
+AUTO_DEADLINE = 5.0       # 自动模式最多等这么久，等所有源返回或到点一起给出结果
+MULTI_RESULT_GRACE = 0.6  # 已经拿到至少 2 个结果后，再给其余源这么久就返回
 PROVIDER_TIMEOUT = 4.5    # 单个源一次 HTTP 的超时
 SINGLE_TIMEOUT = 5.0      # 指定单个源时同步等待的超时
 MAX_TEXT = 4000           # 与快捷键取选中文字的上限一致
@@ -260,7 +260,7 @@ def _default_fetch(source_id: str, text: str, target: str, cancel, timeout: floa
 
 
 def _translate_auto(text: str, target: str, locale: str, fetcher, now_fn, deadline: float = AUTO_DEADLINE,
-                    grace: float = RESULT_GRACE) -> list[dict]:
+                    multi_grace: float = MULTI_RESULT_GRACE) -> list[dict]:
     cancel = threading.Event()
     now = now_fn()
     results: dict[str, sources.TranslationResult] = {}
@@ -314,23 +314,25 @@ def _translate_auto(text: str, target: str, locale: str, fetcher, now_fn, deadli
             thread.start()
 
         end = time.monotonic() + max(0.05, deadline)
-        first_success_at: Optional[float] = None
+        multi_since: Optional[float] = None
         with cond:
             while len(results) + len(errors) < len(sources.SOURCE_ORDER):
                 now_m = time.monotonic()
-                if results:
-                    if first_success_at is None:
-                        first_success_at = now_m
-                    wait_until = min(end, first_success_at + max(0.0, grace))
+                if len(results) >= 2:
+                    # 已经有多个结果：再等一小会儿收集同时到达的源，不让慢的一直拖住
+                    if multi_since is None:
+                        multi_since = now_m
+                    wait_until = min(end, multi_since + max(0.0, multi_grace))
                 else:
+                    # 0 或 1 个结果：继续等，尽量凑到多个结果
                     wait_until = end
                 remaining = wait_until - now_m
                 if remaining <= 0:
                     break
                 cond.wait(remaining)
             missing = [source_id for source_id in pending if source_id not in results and source_id not in errors]
-            if missing and not results:
-                # 一个结果都没有：到点了，取消还在跑的请求并按超时说明
+            if missing:
+                # 到点了：取消还在跑的请求；有结果就只显示结果，没结果才把超时原因列出来
                 cancel.set()
                 for source_id in missing:
                     errors[source_id] = sources.SourceError("timeout")

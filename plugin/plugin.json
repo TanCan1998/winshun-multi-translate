@@ -2,10 +2,10 @@
   "manifest": 1,
   "id": "tancan.free-translate",
   "name": {
-    "zh": "免费翻译",
-    "en": "Free Translate"
+    "zh": "多源翻译（免key）",
+    "en": "Multi-source Translate (No Key)"
   },
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": {
     "zh": "多源免费网页翻译与词典查询，无需 API Key",
     "en": "Multi-source free web translation and dictionary lookup, no API key needed"
